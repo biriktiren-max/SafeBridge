@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -61,7 +61,14 @@
       color: transparent;
     }
 
-    .lang-select {
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .lang-select,
+    .btn-connect {
       background: #1e293b;
       color: #e2e8f0;
       border: 1px solid var(--border);
@@ -71,6 +78,8 @@
       font-weight: 600;
       font-family: inherit;
     }
+
+    .btn-connect { cursor: pointer; }
 
     .hero {
       max-width: 920px;
@@ -601,46 +610,49 @@
 <body>
   <div class="top">
     <div class="brand">SafeBridge Global</div>
-    <select id="langSelect" class="lang-select" aria-label="Idioma"></select>
+    <div class="top-actions">
+      <button type="button" id="connectBtn" class="btn-connect" data-i18n="connectWallet">Connect wallet</button>
+      <select id="langSelect" class="lang-select" aria-label="Language"></select>
+    </div>
   </div>
 
   <section class="hero">
     <div class="badge"><span class="dot"></span><span data-i18n="badge">Polygon Mainnet</span></div>
-    <h1 data-i18n="title">Envía cripto ahora. El destinatario recibe el neto en una sola transacción.</h1>
-    <p class="lead" data-i18n="lead">Instant Transfer mueve POL, USDT, USDC o PAXG en Polygon. SafeBridge no cobra comisión. ¿Necesitas un bloqueo? Escrow sigue, con una comisión del 0.25%.</p>
+    <h1 data-i18n="title">Send crypto now. The recipient gets the net amount.</h1>
+    <p class="lead" data-i18n="lead">Instant Transfer moves POL, USDT, USDC or PAXG on Polygon. SafeBridge fee is 0.25%. Need a lock for a deal? Escrow is still here, also 0.25%.</p>
 
     <div class="cta-row">
-      <a class="btn-cta btn-primary" href="go-instant.html" data-i18n="ctaInstant">Enviar al instante</a>
-      <a class="btn-cta btn-secondary" href="go-escrow.html" data-i18n="ctaEscrow">¿Necesitas bloqueo? Escrow</a>
+      <a class="btn-cta btn-primary" href="go-instant.html" data-i18n="ctaInstant">Send Instantly</a>
+      <a class="btn-cta btn-secondary" href="go-escrow.html" data-i18n="ctaEscrow">Need a lock? Escrow</a>
     </div>
-    <p class="prep" data-i18n="prep">Necesitas una billetera Polygon y un poco de POL para gas antes de la primera transacción.</p>
+    <p class="prep" data-i18n="prep">You need a Polygon wallet and a little POL for network gas before the first transaction.</p>
   </section>
 
   <div class="steps">
     <div class="step">
       <div class="step-n">1</div>
-      <strong data-i18n="step1Title">Abre Instant</strong>
-      <span data-i18n="step1Desc">Conecta tu billetera en Polygon (red 137).</span>
+      <strong data-i18n="step1Title">Open Instant</strong>
+      <span data-i18n="step1Desc">Connect your wallet on Polygon (network 137).</span>
     </div>
     <div class="step">
       <div class="step-n">2</div>
-      <strong data-i18n="step2Title">Destinatario y monto</strong>
-      <span data-i18n="step2Desc">Elige token y monto. SafeBridge no cobra comisión.</span>
+      <strong data-i18n="step2Title">Set recipient & amount</strong>
+      <span data-i18n="step2Desc">Choose token and how much to send. Fee is 0.25%.</span>
     </div>
     <div class="step">
       <div class="step-n">3</div>
-      <strong data-i18n="step3Title">Envía en una tx</strong>
-      <span data-i18n="step3Desc">Confirma una vez. El destinatario recibe el neto en la misma transacción.</span>
+      <strong data-i18n="step3Title">Send in one tx</strong>
+      <span data-i18n="step3Desc">Confirm once. The recipient gets the net amount.</span>
     </div>
   </div>
 
   <div class="demo-wrap">
     <div class="demo" aria-hidden="true">
-      <div class="demo-label" data-i18n="demoLabel">Cómo funciona Instant Transfer</div>
+      <div class="demo-label" data-i18n="demoLabel">How Instant Transfer works</div>
       <div class="demo-stage">
         <div class="demo-scene s1"><div class="send-box"><span class="send-arrow">→</span></div></div>
         <div class="demo-scene s2">
-          <div class="key-chip" data-i18n="demoKey">Sin comisión</div>
+          <div class="key-chip" data-i18n="demoKey">0.25%</div>
         </div>
         <div class="demo-scene s3">
           <div class="vault" style="border-color:#34d399;box-shadow:0 0 24px rgba(52,211,153,.28)"><span class="lock-dot" style="background:#34d399"></span></div>
@@ -650,28 +662,28 @@
         </div>
       </div>
       <div class="demo-caption-wrap">
-        <div class="cap c1 demo-caption" data-i18n="demo1">Eliges destinatario, token y monto.</div>
-        <div class="cap c2 demo-caption" data-i18n="demo2">SafeBridge no cobra comisión. El destinatario recibe el importe completo.</div>
-        <div class="cap c3 demo-caption" data-i18n="demo3">El destinatario recibe el neto — sin contraseña ni espera.</div>
-        <div class="cap c4 demo-caption" data-i18n="demo4">Una confirmación de billetera. Listo.</div>
+        <div class="cap c1 demo-caption" data-i18n="demo1">You pick recipient, token, and amount.</div>
+        <div class="cap c2 demo-caption" data-i18n="demo2">SafeBridge fee is 0.25%. The recipient gets the net amount.</div>
+        <div class="cap c3 demo-caption" data-i18n="demo3">The recipient gets the net amount.</div>
+        <div class="cap c4 demo-caption" data-i18n="demo4">One wallet confirm. Done.</div>
       </div>
     </div>
   </div>
 
   <div class="proof">
     <div class="proof-box">
-      <div class="proof-title" data-i18n="proofTitle">Prueba on-chain</div>
+      <div class="proof-title" data-i18n="proofTitle">On-chain proof</div>
       <div class="proof-grid">
         <div class="proof-item static">
-          <small data-i18n="proofInstant">Transferencia instantánea</small>
-          <span data-i18n="proofInstantFee">Sin comisión</span>
+          <small data-i18n="proofInstant">Instant transfer</small>
+          <span data-i18n="proofInstantFee">0.25%</span>
         </div>
         <a class="proof-item" href="https://polygonscan.com/address/0x5230E2Ffa810d04eF2d6add04c47B1a4eE179f38" target="_blank" rel="noopener">
-          <small data-i18n="proofEscrow">Contrato escrow</small>
+          <small data-i18n="proofEscrow">Escrow contract</small>
           <span>0x5230…9f38</span>
         </a>
         <a class="proof-item" href="https://polygonscan.com/tx/0xc044cb4effe20515e77486ac04a6de53d2b0b34c93d80d3add6790548fe71332" target="_blank" rel="noopener">
-          <small data-i18n="proofEscrowTx">Creación escrow real</small>
+          <small data-i18n="proofEscrowTx">Live escrow create</small>
           <span>0xc044…1332</span>
         </a>
       </div>
@@ -680,34 +692,34 @@
 
   <div class="choices">
     <a class="choice instant" href="go-instant.html">
-      <h2 data-i18n="instantTitle">Transferencia instantánea</h2>
-      <p data-i18n="instantDesc">Envía POL, USDT, USDC o PAXG ahora. El destinatario recibe el neto en la misma transacción.</p>
-      <span class="go" data-i18n="instantGo">Ir a transferir →</span>
+      <h2 data-i18n="instantTitle">Instant Transfer</h2>
+      <p data-i18n="instantDesc">Send POL, USDT, USDC or PAXG now. Fee is 0.25%. The recipient gets the net amount.</p>
+      <span class="go" data-i18n="instantGo">Continue to transfer →</span>
     </a>
     <a class="choice escrow" href="go-escrow.html">
-      <h2 data-i18n="escrowTitle">Custodia</h2>
-      <p data-i18n="escrowDesc">¿Necesitas un bloqueo? Bloquea al menos una hora. El destinatario libera con contraseña.</p>
-      <span class="go" data-i18n="escrowGo">Ir a custodia →</span>
+      <h2 data-i18n="escrowTitle">Escrow</h2>
+      <p data-i18n="escrowDesc">Need a lock for a deal? Lock at least one hour. Fee is 0.25%. The recipient unlocks with the password.</p>
+      <span class="go" data-i18n="escrowGo">Continue to escrow →</span>
     </a>
   </div>
 
   <div class="facts">
-    <span class="fact" data-i18n="factFee">Sin comisión</span>
+    <span class="fact" data-i18n="factFee">0.25%</span>
     <span class="fact" data-i18n="factTokens">POL · USDT · USDC · PAXG</span>
-    <span class="fact" data-i18n="factKeys">Sin custodia</span>
-    <span class="fact" data-i18n="factLock">Importe completo al destinatario</span>
+    <span class="fact" data-i18n="factKeys">Non-custodial</span>
+    <span class="fact" data-i18n="factLock">Recipient gets net</span>
   </div>
 
   <div class="footer">
-    <a href="user-guide.html" data-i18n="guide">Guía</a>
+    <a href="user-guide.html" data-i18n="guide">User Guide</a>
   </div>
 
   <script src="track.js"></script>
   <script src="owner-lang.js"></script>
   <script>
     const LANGS = [
-      { id: "es", label: "Español", html: "es" },
       { id: "en", label: "English", html: "en" },
+      { id: "es", label: "Español", html: "es" },
       { id: "ru", label: "Русский", html: "ru" },
       { id: "zh", label: "中文", html: "zh-CN" },
       { id: "ja", label: "日本語", html: "ja" },
@@ -720,312 +732,320 @@
       en: {
         pageTitle: "SafeBridge Global",
         badge: "Polygon Mainnet",
-        title: "Send crypto now. The recipient gets the full amount.",
-        lead: "Instant Transfer moves POL, USDT, USDC or PAXG on Polygon. SafeBridge takes no commission. Need a lock for a deal? Escrow is still here, with a 0.25% fee.",
+        title: "Send crypto now. The recipient gets the net amount.",
+        lead: "Instant Transfer moves POL, USDT, USDC or PAXG on Polygon. SafeBridge fee is 0.25%. Need a lock for a deal? Escrow is still here, also 0.25%.",
         ctaEscrow: "Need a lock? Escrow",
         ctaInstant: "Send Instantly",
         prep: "You need a Polygon wallet and a little POL for network gas before the first transaction.",
         step1Title: "Open Instant",
         step1Desc: "Connect your wallet on Polygon (network 137).",
         step2Title: "Set recipient & amount",
-        step2Desc: "Choose token and how much to send. SafeBridge takes no commission.",
+        step2Desc: "Choose token and how much to send. Fee is 0.25%.",
         step3Title: "Send in one tx",
-        step3Desc: "Confirm once. The recipient gets the full amount.",
+        step3Desc: "Confirm once. The recipient gets the net amount.",
         demoLabel: "How Instant Transfer works",
-        demoKey: "No commission",
+        demoKey: "0.25%",
         demo1: "You pick recipient, token, and amount.",
-        demo2: "SafeBridge takes no commission. The recipient gets the full amount.",
-        demo3: "The recipient gets the full amount.",
+        demo2: "SafeBridge fee is 0.25%. The recipient gets the net amount.",
+        demo3: "The recipient gets the net amount.",
         demo4: "One wallet confirm. Done.",
         proofTitle: "On-chain proof",
         proofEscrow: "Escrow contract",
         proofInstant: "Instant transfer",
-        proofInstantFee: "No commission",
+        proofInstantFee: "0.25%",
         proofEscrowTx: "Live escrow create",
         proofInstantTx: "Live instant send",
         instantTitle: "Instant Transfer",
-        instantDesc: "Send POL, USDT, USDC or PAXG now. SafeBridge takes no commission. The recipient gets the full amount.",
+        instantDesc: "Send POL, USDT, USDC or PAXG now. Fee is 0.25%. The recipient gets the net amount.",
         instantGo: "Continue to transfer →",
         escrowTitle: "Escrow",
-        escrowDesc: "Lock funds for at least one hour. The recipient releases them with the password. Escrow fee is 0.25%.",
+        escrowDesc: "Lock funds for at least one hour. Fee is 0.25%. The recipient releases them with the password.",
         escrowGo: "Continue to escrow →",
-        factFee: "No SafeBridge commission",
+        factFee: "0.25%",
         factTokens: "POL · USDT · USDC · PAXG",
         factKeys: "Non-custodial",
-        factLock: "No commission",
+        factLock: "Recipient gets net",
+        connectWallet: "Connect wallet",
         guide: "User guide"
       },
       tr: {
         pageTitle: "SafeBridge Global",
         badge: "Polygon Ana Ağ",
-        title: "Kripto’yu şimdi gönder. Alıcı tutarın tamamını alır.",
-        lead: "Anında Transfer, Polygon’da POL, USDT, USDC veya PAXG taşır. SafeBridge komisyon almaz. Anlaşma için kilit mi lazım? Emanet duruyor, ücreti %0.25.",
+        title: "Kripto’yu şimdi gönder. Alıcı net tutarı alır.",
+        lead: "Anında Transfer, Polygon’da POL, USDT, USDC veya PAXG taşır. SafeBridge ücreti %0.25. Anlaşma için kilit mi lazım? Emanet duruyor, ücreti de %0.25.",
         ctaEscrow: "Kilit lazım? Emanet",
         ctaInstant: "Anında gönder",
         prep: "İlk işlemden önce Polygon cüzdanı ve ağ gas’ı için biraz POL gerekir.",
         step1Title: "Anında Transfer’i aç",
         step1Desc: "Cüzdanını Polygon’da (ağ 137) bağla.",
         step2Title: "Alıcı ve tutar",
-        step2Desc: "Token ve tutarı seç. SafeBridge komisyon almaz.",
+        step2Desc: "Token ve tutarı seç. Ücret %0.25.",
         step3Title: "Tek işlemde gönder",
-        step3Desc: "Bir kez onayla. Alıcı tutarın tamamını alır.",
+        step3Desc: "Bir kez onayla. Alıcı net tutarı alır.",
         demoLabel: "Anında Transfer nasıl çalışır",
-        demoKey: "Komisyon yok",
+        demoKey: "%0.25",
         demo1: "Alıcı, token ve tutarı seçersin.",
-        demo2: "SafeBridge komisyon almaz. Alıcı tutarın tamamını alır.",
-        demo3: "Alıcı tutarın tamamını alır.",
+        demo2: "SafeBridge ücreti %0.25. Alıcı net tutarı alır.",
+        demo3: "Alıcı net tutarı alır.",
         demo4: "Tek cüzdan onayı. Bitti.",
         proofTitle: "Zincir kanıtı",
         proofEscrow: "Emanet sözleşmesi",
         proofInstant: "Anında transfer",
-        proofInstantFee: "Komisyon yok",
+        proofInstantFee: "%0.25",
         proofEscrowTx: "Canlı emanet oluşturma",
         proofInstantTx: "Canlı anında gönderim",
         instantTitle: "Anında Transfer",
-        instantDesc: "POL, USDT, USDC veya PAXG’yi şimdi gönder. SafeBridge komisyon almaz. Alıcı tutarın tamamını alır.",
+        instantDesc: "POL, USDT, USDC veya PAXG’yi şimdi gönder. Ücret %0.25. Alıcı net tutarı alır.",
         instantGo: "Transfer’e geç →",
         escrowTitle: "Emanet",
         escrowDesc: "En az bir saat kilitle. Alıcı şifreyle serbest bırakır. Emanet ücreti %0.25.",
         escrowGo: "Emanete geç →",
-        factFee: "Komisyon yok",
+        factFee: "%0.25",
         factTokens: "POL · USDT · USDC · PAXG",
         factKeys: "Saklama yok",
-        factLock: "Alıcıya tam tutar",
+        factLock: "Alıcı net tutarı alır",
+        connectWallet: "Cüzdanı bağla",
         guide: "Kullanım kılavuzu"
       },
       ru: {
         pageTitle: "SafeBridge Global",
         badge: "Polygon Mainnet",
         title: "Отправьте крипту сейчас. Получатель видит чистую сумму в одной транзакции.",
-        lead: "Мгновенный перевод двигает POL, USDT, USDC или PAXG в Polygon. SafeBridge не берёт комиссию. Нужен замок? Эскроу остаётся, комиссия 0.25%.",
+        lead: "Мгновенный перевод двигает POL, USDT, USDC или PAXG в Polygon. Комиссия SafeBridge 0.25%. Нужен замок? Эскроу остаётся, комиссия тоже 0.25%.",
         ctaEscrow: "Нужен замок? Эскроу",
         ctaInstant: "Отправить сразу",
         prep: "Нужен кошелёк Polygon и немного POL на газ перед первой транзакцией.",
         step1Title: "Откройте Instant",
         step1Desc: "Подключите кошелёк в сети Polygon (137).",
         step2Title: "Получатель и сумма",
-        step2Desc: "Выберите токен и сумму. SafeBridge не берёт комиссию.",
+        step2Desc: "Выберите токен и сумму. Комиссия 0.25%.",
         step3Title: "Одна транзакция",
         step3Desc: "Подтвердите один раз. Получатель видит чистую сумму в той же транзакции.",
         demoLabel: "Как работает мгновенный перевод",
-        demoKey: "Без комиссии",
+        demoKey: "0.25%",
         demo1: "Выбираете получателя, токен и сумму.",
-        demo2: "SafeBridge не берёт комиссию. Получатель получает всю сумму.",
+        demo2: "Комиссия SafeBridge 0.25%. Получатель получает чистую сумму.",
         demo3: "Получатель получает чистую сумму — без пароля и ожидания.",
         demo4: "Одно подтверждение кошелька. Готово.",
         proofTitle: "Доказательства в сети",
         proofEscrow: "Контракт эскроу",
         proofInstant: "Мгновенный перевод",
-        proofInstantFee: "Без комиссии",
+        proofInstantFee: "0.25%",
         proofEscrowTx: "Живое создание эскроу",
         proofInstantTx: "Живой мгновенный перевод",
         instantTitle: "Мгновенный перевод",
-        instantDesc: "Отправьте POL, USDT, USDC или PAXG сразу. Получатель видит чистую сумму в той же транзакции.",
+        instantDesc: "Отправьте POL, USDT, USDC или PAXG сразу. Комиссия 0.25%. Получатель видит чистую сумму в той же транзакции.",
         instantGo: "К переводу →",
         escrowTitle: "Эскроу",
         escrowDesc: "Нужен замок для сделки? Блокировка минимум на час. Получатель снимает паролем.",
         escrowGo: "К эскроу →",
-        factFee: "Без комиссии",
+        factFee: "0.25%",
         factTokens: "POL · USDT · USDC · PAXG",
         factKeys: "Без кастодиала",
-        factLock: "Полная сумма получателю",
+        factLock: "Получатель получает чистую сумму",
+        connectWallet: "Подключить кошелёк",
         guide: "Руководство"
       },
       zh: {
         pageTitle: "SafeBridge Global",
         badge: "Polygon 主网",
         title: "立刻发送加密资产。收款人在同一笔交易收到净额。",
-        lead: "即时转账在 Polygon 上发送 POL、USDT、USDC 或 PAXG。SafeBridge 不收取佣金。交易需要锁定？托管仍在，手续费 0.25%。",
+        lead: "即时转账在 Polygon 上发送 POL、USDT、USDC 或 PAXG。SafeBridge 手续费 0.25%。交易需要锁定？托管仍在，手续费也是 0.25%。",
         ctaEscrow: "需要锁定？托管",
         ctaInstant: "立即发送",
         prep: "首次交易前需要 Polygon 钱包和少量 POL 作为 gas。",
         step1Title: "打开即时转账",
         step1Desc: "在 Polygon（网络 137）连接钱包。",
         step2Title: "设置收款人与金额",
-        step2Desc: "选择代币和金额。SafeBridge 不收取佣金。",
+        step2Desc: "选择代币和金额。手续费 0.25%。",
         step3Title: "一笔交易发送",
         step3Desc: "确认一次。收款人在同一笔交易收到净额。",
         demoLabel: "即时转账如何运作",
-        demoKey: "无佣金",
+        demoKey: "0.25%",
         demo1: "选择收款人、代币和金额。",
-        demo2: "SafeBridge 不收取佣金。收款人收到全额。",
+        demo2: "SafeBridge 手续费 0.25%。收款人收到净额。",
         demo3: "收款人收到净额——无密码、无等待。",
         demo4: "一次钱包确认。完成。",
         proofTitle: "链上证明",
         proofEscrow: "托管合约",
         proofInstant: "即时转账",
-        proofInstantFee: "无佣金",
+        proofInstantFee: "0.25%",
         proofEscrowTx: "真实托管创建",
         proofInstantTx: "真实即时发送",
         instantTitle: "即时转账",
-        instantDesc: "立即发送 POL、USDT、USDC 或 PAXG。收款人在同一笔交易中收到净额。",
+        instantDesc: "立即发送 POL、USDT、USDC 或 PAXG。手续费 0.25%。收款人在同一笔交易中收到净额。",
         instantGo: "前往转账 →",
         escrowTitle: "托管",
         escrowDesc: "交易需要锁定？至少锁定一小时。收款人用密码领取。",
         escrowGo: "前往托管 →",
-        factFee: "无佣金",
+        factFee: "0.25%",
         factTokens: "POL · USDT · USDC · PAXG",
         factKeys: "非托管",
-        factLock: "全额给收款人",
+        factLock: "收款人收到净额",
+        connectWallet: "连接钱包",
         guide: "使用指南"
       },
       es: {
         pageTitle: "SafeBridge Global",
         badge: "Polygon Mainnet",
         title: "Envía cripto ahora. El destinatario recibe el neto en una sola transacción.",
-        lead: "Instant Transfer mueve POL, USDT, USDC o PAXG en Polygon. SafeBridge no cobra comisión. ¿Necesitas un bloqueo? Escrow sigue, con una comisión del 0.25%.",
+        lead: "Instant Transfer mueve POL, USDT, USDC o PAXG en Polygon. La comisión de SafeBridge es del 0.25%. ¿Necesitas un bloqueo? Escrow sigue, también al 0.25%.",
         ctaEscrow: "¿Necesitas bloqueo? Escrow",
         ctaInstant: "Enviar al instante",
         prep: "Necesitas una billetera Polygon y un poco de POL para gas antes de la primera transacción.",
         step1Title: "Abre Instant",
         step1Desc: "Conecta tu billetera en Polygon (red 137).",
         step2Title: "Destinatario y monto",
-        step2Desc: "Elige token y monto. SafeBridge no cobra comisión.",
+        step2Desc: "Elige token y monto. Comisión del 0.25%.",
         step3Title: "Envía en una tx",
         step3Desc: "Confirma una vez. El destinatario recibe el neto en la misma transacción.",
         demoLabel: "Cómo funciona Instant Transfer",
-        demoKey: "Sin comisión",
+        demoKey: "0.25%",
         demo1: "Eliges destinatario, token y monto.",
-        demo2: "SafeBridge no cobra comisión. El destinatario recibe el importe completo.",
+        demo2: "La comisión de SafeBridge es del 0.25%. El destinatario recibe el neto.",
         demo3: "El destinatario recibe el neto — sin contraseña ni espera.",
         demo4: "Una confirmación de billetera. Listo.",
         proofTitle: "Prueba on-chain",
         proofEscrow: "Contrato escrow",
         proofInstant: "Transferencia instantánea",
-        proofInstantFee: "Sin comisión",
+        proofInstantFee: "0.25%",
         proofEscrowTx: "Creación escrow real",
         proofInstantTx: "Envío instantáneo real",
         instantTitle: "Transferencia instantánea",
-        instantDesc: "Envía POL, USDT, USDC o PAXG ahora. El destinatario recibe el neto en la misma transacción.",
+        instantDesc: "Envía POL, USDT, USDC o PAXG ahora. Comisión del 0.25%. El destinatario recibe el neto en la misma transacción.",
         instantGo: "Ir a transferir →",
         escrowTitle: "Custodia",
         escrowDesc: "¿Necesitas un bloqueo? Bloquea al menos una hora. El destinatario libera con contraseña.",
         escrowGo: "Ir a custodia →",
-        factFee: "Sin comisión",
+        factFee: "0.25%",
         factTokens: "POL · USDT · USDC · PAXG",
         factKeys: "Sin custodia",
-        factLock: "Importe completo al destinatario",
+        factLock: "El destinatario recibe el neto",
+        connectWallet: "Conectar billetera",
         guide: "Guía"
       },
       ja: {
         pageTitle: "SafeBridge Global",
         badge: "Polygon メインネット",
         title: "今すぐ送金。受取人は同じ取引で純額を受け取ります。",
-        lead: "Instant Transfer は Polygon で POL / USDT / USDC / PAXG を動かします。SafeBridge は手数料を取りません。ロックが必要ならエスクローが残り、手数料は 0.25% です。",
+        lead: "Instant Transfer は Polygon で POL / USDT / USDC / PAXG を動かします。SafeBridge 手数料は 0.25%。ロックが必要ならエスクローが残り、手数料も 0.25% です。",
         ctaEscrow: "ロックが必要？エスクロー",
         ctaInstant: "今すぐ送る",
         prep: "初回取引の前に Polygon ウォレットとガス用の少量 POL が必要です。",
         step1Title: "Instant を開く",
         step1Desc: "Polygon（ネットワーク 137）でウォレットを接続。",
         step2Title: "受取人と金額",
-        step2Desc: "トークンと金額を選ぶ。SafeBridge は手数料を取りません。",
+        step2Desc: "トークンと金額を選ぶ。手数料は 0.25%。",
         step3Title: "1 回の取引で送金",
         step3Desc: "一度確認。受取人は同じ取引で純額を受け取ります。",
         demoLabel: "Instant Transfer の流れ",
-        demoKey: "手数料なし",
+        demoKey: "0.25%",
         demo1: "受取人・トークン・金額を選ぶ。",
-        demo2: "SafeBridge は手数料を取りません。受取人は全額を受け取ります。",
+        demo2: "SafeBridge 手数料は 0.25%。受取人は純額を受け取ります。",
         demo3: "受取人は純額を受け取る — パスワードも待ちもなし。",
         demo4: "ウォレット確認は 1 回。完了。",
         proofTitle: "オンチェーン証明",
         proofEscrow: "エスクロー契約",
         proofInstant: "即時送金",
-        proofInstantFee: "手数料なし",
+        proofInstantFee: "0.25%",
         proofEscrowTx: "実際のエスクロー作成",
         proofInstantTx: "実際の即時送金",
         instantTitle: "即時送金",
-        instantDesc: "POL / USDT / USDC / PAXG を今すぐ送る。受取人は同じ取引で純額を受け取ります。",
+        instantDesc: "POL / USDT / USDC / PAXG を今すぐ送る。手数料は 0.25%。受取人は同じ取引で純額を受け取ります。",
         instantGo: "送金へ →",
         escrowTitle: "エスクロー",
         escrowDesc: "取引にロックが必要？最低1時間ロック。受取人はパスワードで解除。",
         escrowGo: "エスクローへ →",
-        factFee: "手数料なし",
+        factFee: "0.25%",
         factTokens: "POL · USDT · USDC · PAXG",
         factKeys: "ノンカストディアル",
-        factLock: "受取人に全額",
+        factLock: "受取人は純額を受け取る",
+        connectWallet: "ウォレットを接続",
         guide: "ガイド"
       },
       ko: {
         pageTitle: "SafeBridge Global",
         badge: "Polygon 메인넷",
         title: "지금 보내세요. 받는 사람은 같은 거래에서 순액을 받습니다.",
-        lead: "Instant Transfer는 Polygon에서 POL, USDT, USDC, PAXG를 보냅니다. SafeBridge는 수수료를 받지 않습니다. 잠금이 필요하면 에스크로가 남고, 수수료는 0.25%입니다.",
+        lead: "Instant Transfer는 Polygon에서 POL, USDT, USDC, PAXG를 보냅니다. SafeBridge 수수료는 0.25%입니다. 잠금이 필요하면 에스크로가 남고, 수수료도 0.25%입니다.",
         ctaEscrow: "잠금이 필요하세요? 에스크로",
         ctaInstant: "즉시 보내기",
         prep: "첫 거래 전에 Polygon 지갑과 가스용 POL이 조금 필요합니다.",
         step1Title: "Instant 열기",
         step1Desc: "Polygon(네트워크 137)에서 지갑을 연결하세요.",
         step2Title: "수신자와 금액",
-        step2Desc: "토큰과 금액을 선택합니다. SafeBridge는 수수료를 받지 않습니다.",
+        step2Desc: "토큰과 금액을 선택합니다. 수수료는 0.25%입니다.",
         step3Title: "한 번의 tx로 전송",
         step3Desc: "한 번 확인. 받는 사람은 같은 거래에서 순액을 받습니다.",
         demoLabel: "Instant Transfer 작동 방식",
-        demoKey: "수수료 없음",
+        demoKey: "0.25%",
         demo1: "수신자, 토큰, 금액을 고릅니다.",
-        demo2: "SafeBridge는 수수료를 받지 않습니다. 받는 사람은 전액을 받습니다.",
+        demo2: "SafeBridge 수수료는 0.25%입니다. 받는 사람은 순액을 받습니다.",
         demo3: "받는 사람은 순액을 받습니다 — 비밀번호·대기 없음.",
         demo4: "지갑 확인 한 번. 끝.",
         proofTitle: "온체인 증명",
         proofEscrow: "에스크로 계약",
         proofInstant: "즉시 전송",
-        proofInstantFee: "수수료 없음",
+        proofInstantFee: "0.25%",
         proofEscrowTx: "실제 에스크로 생성",
         proofInstantTx: "실제 즉시 전송",
         instantTitle: "즉시 전송",
-        instantDesc: "POL, USDT, USDC, PAXG를 바로 보냅니다. 받는 사람은 같은 거래에서 순액을 받습니다.",
+        instantDesc: "POL, USDT, USDC, PAXG를 바로 보냅니다. 수수료는 0.25%입니다. 받는 사람은 같은 거래에서 순액을 받습니다.",
         instantGo: "전송으로 →",
         escrowTitle: "에스크로",
         escrowDesc: "거래에 잠금이 필요하세요? 최소 1시간 잠급니다. 받는 사람이 비밀번호로 해제합니다.",
         escrowGo: "에스크로로 →",
-        factFee: "수수료 없음",
+        factFee: "0.25%",
         factTokens: "POL · USDT · USDC · PAXG",
         factKeys: "비수탁",
-        factLock: "받는 사람에게 전액",
+        factLock: "받는 사람은 순액을 받습니다",
+        connectWallet: "지갑 연결",
         guide: "안내"
       },
       ar: {
         pageTitle: "SafeBridge Global",
         badge: "شبكة Polygon الرئيسية",
         title: "أرسل العملة الآن. يستلم المستلم الصافي في معاملة واحدة.",
-        lead: "التحويل الفوري ينقل POL أو USDT أو USDC أو PAXG على Polygon. SafeBridge لا يأخذ عمولة. تحتاج قفلًا؟ الضمان يبقى برسوم 0.25%.",
+        lead: "التحويل الفوري ينقل POL أو USDT أو USDC أو PAXG على Polygon. عمولة SafeBridge 0.25%. تحتاج قفلًا؟ الضمان يبقى برسوم 0.25% أيضًا.",
         ctaEscrow: "تحتاج قفلًا؟ الضمان",
         ctaInstant: "أرسل فورًا",
         prep: "تحتاج محفظة Polygon وقليلًا من POL للغاز قبل أول معاملة.",
         step1Title: "افتح التحويل الفوري",
         step1Desc: "اربط محفظتك على Polygon (الشبكة 137).",
         step2Title: "المستلم والمبلغ",
-        step2Desc: "اختر الرمز والمبلغ. SafeBridge لا يأخذ عمولة.",
+        step2Desc: "اختر الرمز والمبلغ. الرسوم 0.25%.",
         step3Title: "أرسل في معاملة واحدة",
         step3Desc: "أكّد مرة واحدة. يستلم المستلم الصافي في نفس المعاملة.",
         demoLabel: "كيف يعمل التحويل الفوري",
-        demoKey: "بلا عمولة",
+        demoKey: "0.25%",
         demo1: "تختار المستلم والرمز والمبلغ.",
-        demo2: "SafeBridge لا يأخذ عمولة. يستلم المستلم المبلغ كاملًا.",
+        demo2: "عمولة SafeBridge 0.25%. يستلم المستلم المبلغ الصافي.",
         demo3: "المستلم يأخذ الصافي — بلا كلمة سر وبلا انتظار.",
         demo4: "تأكيد محفظة واحد. انتهى.",
         proofTitle: "إثبات على السلسلة",
         proofEscrow: "عقد الضمان",
         proofInstant: "تحويل فوري",
-        proofInstantFee: "بلا عمولة",
+        proofInstantFee: "0.25%",
         proofEscrowTx: "إنشاء ضمان حي",
         proofInstantTx: "إرسال فوري حي",
         instantTitle: "تحويل فوري",
-        instantDesc: "أرسل POL أو USDT أو USDC أو PAXG الآن. يستلم المستلم الصافي في نفس المعاملة.",
+        instantDesc: "أرسل POL أو USDT أو USDC أو PAXG الآن. الرسوم 0.25%. يستلم المستلم الصافي في نفس المعاملة.",
         instantGo: "إلى التحويل ←",
         escrowTitle: "الضمان",
         escrowDesc: "تحتاج قفلًا لصفقة؟ أقفل ساعة واحدة على الأقل. يحرّر المستلم بكلمة السر.",
         escrowGo: "إلى الضمان ←",
-        factFee: "بلا عمولة",
+        factFee: "0.25%",
         factTokens: "POL · USDT · USDC · PAXG",
         factKeys: "بدون حضانة",
-        factLock: "المبلغ كامل للمستلم",
+        factLock: "المستلم يستلم الصافي",
+        connectWallet: "ربط المحفظة",
         guide: "دليل الاستخدام"
       }
     };
 
     const select = document.getElementById("langSelect");
     let ownerAccount = "";
-    let uiLang = "es";
+    let uiLang = "en";
 
     function fillLangs() {
       select.replaceChildren();
@@ -1039,11 +1059,24 @@
       }
     }
 
+    function shortAddr(addr) {
+      const a = String(addr || "");
+      if (a.length < 12) return a;
+      return a.slice(0, 6) + "…" + a.slice(-4);
+    }
+
+    function paintConnect() {
+      const btn = document.getElementById("connectBtn");
+      if (!btn) return;
+      const pack = I18N[uiLang] || I18N.en;
+      btn.textContent = ownerAccount ? shortAddr(ownerAccount) : (pack.connectWallet || "Connect wallet");
+    }
+
     function applyLang(id) {
       id = window.SB_safeLang(id, ownerAccount);
-      if (!I18N[id]) id = "es";
+      if (!I18N[id]) id = "en";
       uiLang = id;
-      const pack = I18N[id] || I18N.es;
+      const pack = I18N[id] || I18N.en;
       const meta = LANGS.find((l) => l.id === id) || LANGS[0];
       document.documentElement.lang = meta.html;
       document.documentElement.dir = id === "ar" ? "rtl" : "ltr";
@@ -1052,6 +1085,13 @@
         el.textContent = pack[el.getAttribute("data-i18n")] || el.textContent;
       });
       fillLangs();
+      paintConnect();
+    }
+
+    function setWallet(addr) {
+      ownerAccount = addr || "";
+      fillLangs();
+      paintConnect();
     }
 
     select.addEventListener("change", () => {
@@ -1060,25 +1100,28 @@
       applyLang(uiLang);
     });
 
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      if (!window.ethereum) return;
+      try {
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        setWallet(accounts && accounts[0] ? accounts[0] : "");
+      } catch (e) {}
+    });
+
     applyLang(uiLang);
 
     async function syncOwnerFromWallet() {
       if (!window.ethereum) return;
       try {
         const accounts = await window.ethereum.request({ method: "eth_accounts" });
-        ownerAccount = accounts && accounts[0] ? accounts[0] : "";
-        if (window.SB_isOwnerAccount(ownerAccount)) applyLang("tr");
-        else if (uiLang === "tr") applyLang("es");
-        else fillLangs();
+        setWallet(accounts && accounts[0] ? accounts[0] : "");
       } catch (e) {}
     }
 
     syncOwnerFromWallet();
     if (window.ethereum && window.ethereum.on) {
       window.ethereum.on("accountsChanged", function (accs) {
-        ownerAccount = accs && accs[0] ? accs[0] : "";
-        if (window.SB_isOwnerAccount(ownerAccount)) applyLang("tr");
-        else applyLang(uiLang === "tr" ? "es" : uiLang);
+        setWallet(accs && accs[0] ? accs[0] : "");
       });
     }
   </script>
