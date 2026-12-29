@@ -1,7 +1,7 @@
 window.SB_OWNER = "0x68E0c1948900699E23a5490fcE4e376EDe21588D";
 
 window.SB_isOwnerAccount = function (addr) {
-  return String(addr || "").toLowerCase() === window.SB_OWNER.toLowerCase();
+  return String(addr || "").trim().toLowerCase() === window.SB_OWNER.toLowerCase();
 };
 
 window.SB_visibleLangs = function (allLangs, addr) {
@@ -13,6 +13,12 @@ window.SB_visibleLangs = function (allLangs, addr) {
 window.SB_safeLang = function (lang, addr) {
   if (lang === "tr" && !window.SB_isOwnerAccount(addr)) return "en";
   return lang || "en";
+};
+
+window.SB_langForWallet = function (addr, currentLang) {
+  if (window.SB_isOwnerAccount(addr)) return "tr";
+  if (currentLang === "tr") return "en";
+  return currentLang || "en";
 };
 
 window.SB_readLang = function () {

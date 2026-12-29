@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    if (location.protocol === "http:" && /(^|\.)safebridgeglobal\.com$/.test(location.hostname)) {
+      location.replace("https:" + location.href.slice(5));
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SafeBridge Global — Instant Transfer</title>
 
@@ -629,11 +634,11 @@
 
     <h2 data-i18n="title">Instant Transfer</h2>
     <p class="desc" data-i18n="desc">
-      Direct wallet-to-wallet transfer for POL, USDT, USDC and PAXG on Polygon. SafeBridge takes no commission. The recipient gets the full amount.
+      Send POL, USDT, USDC or PAXG on Polygon. SafeBridge fee is 0.25%. The recipient gets the net amount.
     </p>
 
     <div class="trust-strip" aria-label="Trust">
-      <span class="fee-free" data-i18n="trustContract">No commission</span>
+      <span class="fee-free" data-i18n="trustContract">0.25% fee</span>
       <span data-i18n="trustNoSeed">Never asks for recovery phrase</span>
       <span data-i18n="trustGas">A little POL for network gas</span>
     </div>
@@ -667,9 +672,9 @@
     <div id="feePreview" class="fee-preview has-amount">
       <div class="fee-row free">
         <span data-i18n="feeLabel">Our commission</span>
-        <strong id="feeAmount" data-i18n="feeFree">None</strong>
+        <strong id="feeAmount">0.25%</strong>
       </div>
-      <p class="fee-preview-idle" id="feePreviewIdle" data-i18n="feeNote">SafeBridge takes no commission. Enter an amount to see the full amount the recipient gets.</p>
+      <p class="fee-preview-idle" id="feePreviewIdle" data-i18n="feeNote">Enter an amount to see the 0.25% fee and the net amount the recipient gets.</p>
       <div class="fee-preview-live" id="feePreviewLive" hidden>
         <div class="fee-row net">
           <span data-i18n="netLabel">Recipient gets</span>
@@ -708,12 +713,25 @@
   </div>
 
   <script src="track.js"></script>
-  <script src="owner-lang.js"></script>
+  <script src="owner-lang.js?v=2"></script>
   <script>
     const CONFIG = {
       chainIdHex: "0x89",
-      chainIdDec: 137
+      chainIdDec: 137,
+      instantContract: "0x1119eADB98A205fd4237bc258d46eA15261D50bC",
+      feeRecipient: "0x68E0c1948900699E23a5490fcE4e376EDe21588D",
+      feeBps: 25n,
+      feeDenominator: 10000n
     };
+
+    const INSTANT_ABI = [
+      "function send(address payable recipient, address token, uint256 grossAmount) external payable"
+    ];
+
+    const ERC20_ALLOW_ABI = [
+      "function approve(address spender, uint256 amount) external returns (bool)",
+      "function allowance(address owner, address spender) external view returns (uint256)"
+    ];
 
     const TOKENS = {
       POL: { symbol: "POL", type: "native", address: null, decimals: 18 },
@@ -723,7 +741,8 @@
     };
 
     const ERC20_ABI = [
-      "function transfer(address to, uint256 amount) external returns (bool)"
+      "function transfer(address to, uint256 amount) external returns (bool)",
+      "function balanceOf(address owner) external view returns (uint256)"
     ];
 
     const LANGS = [
@@ -747,15 +766,15 @@
         notConnected: "Not connected",
         network: "Polygon Mainnet",
         title: "Instant Transfer",
-        desc: "Direct wallet-to-wallet transfer for POL, USDT, USDC and PAXG on Polygon. SafeBridge takes no commission. The recipient gets the full amount.",
-        feeNote: "SafeBridge takes no commission. Enter an amount to see the full amount the recipient gets.",
-        feeLine: "Our commission: none · Recipient gets {net} {symbol}",
-        feeLabel: "Our commission",
-        feeFree: "None",
+        desc: "Send POL, USDT, USDC or PAXG on Polygon. SafeBridge fee is 0.25%. The recipient gets the net amount.",
+        feeNote: "Enter an amount to see the 0.25% fee and the net amount the recipient gets.",
+        feeLine: "Our commission: {fee} {symbol} · Recipient gets {net} {symbol}",
+        feeLabel: "Our commission (0.25%)",
+        feeFree: "0.25%",
         gasLabel: "Network gas",
         gasStays: "Paid in the wallet",
         netLabel: "Recipient gets",
-        trustContract: "No commission",
+        trustContract: "0.25% fee",
         trustNoSeed: "Never asks for recovery phrase",
         trustGas: "A little POL for network gas",
         guideTitle: "How to connect",
@@ -804,6 +823,11 @@
         statusBadAddress: "Invalid recipient wallet address.",
         statusBadAmount: "Enter a valid amount greater than 0.",
         statusApproving: "Approve {symbol} spending for the transfer contract...",
+        statusTokenBlocked: "This Instant contract cannot send PAXG. Use POL, USDT, or USDC.",
+        statusInsufficient: "Not enough {symbol} in the connected wallet.",
+        statusPaxgNet: "Confirm the PAXG transfer to the recipient in your wallet...",
+        statusPaxgFee: "Confirm the 0.25% PAXG fee in your wallet...",
+        statusPaxgFeeFail: "Recipient was paid. Hash: {hash}. The fee transfer did not complete.",
         statusPreparing: "Preparing {symbol} transfer...",
         statusSubmitted: "Transaction submitted. Waiting for confirmation...\nHash: {hash}",
         statusDone: "Transfer completed successfully!\nTx Hash: {hash}",
@@ -818,15 +842,15 @@
         notConnected: "Не подключён",
         network: "Polygon Mainnet",
         title: "Мгновенный перевод",
-        desc: "Прямой перевод POL, USDT, USDC и PAXG с кошелька на кошелёк в Polygon. SafeBridge не берёт комиссию. Получатель получает всю сумму.",
-        feeNote: "Введите сумму, чтобы увидеть полную сумму получателя.",
-        feeLine: "Комиссия SafeBridge: бесплатно · Газ остаётся · Получатель получит {net} {symbol}",
-        feeLabel: "Наша комиссия",
-        feeFree: "Нет",
+        desc: "Отправьте POL, USDT, USDC или PAXG в Polygon. Комиссия SafeBridge 0.25%. Получатель получает чистую сумму.",
+        feeNote: "Введите сумму, чтобы увидеть комиссию 0.25% и чистую сумму получателя.",
+        feeLine: "Наша комиссия: {fee} {symbol} · Получатель получит {net} {symbol}",
+        feeLabel: "Наша комиссия (0.25%)",
+        feeFree: "0.25%",
         gasLabel: "Газ сети",
         gasStays: "Оплачивается в кошельке",
         netLabel: "Получатель получит",
-        trustContract: "Без комиссии",
+        trustContract: "Комиссия 0.25%",
         trustNoSeed: "Не просим seed-фразу",
         trustGas: "Немного POL на газ сети",
         guideTitle: "Как подключить",
@@ -875,6 +899,11 @@
         statusBadAddress: "Неверный адрес кошелька получателя.",
         statusBadAmount: "Введите сумму больше 0.",
         statusApproving: "Подтвердите расход {symbol} для контракта перевода...",
+        statusTokenBlocked: "Этот контракт Instant не отправляет PAXG. Используйте POL, USDT или USDC.",
+        statusInsufficient: "В подключённом кошельке недостаточно {symbol}.",
+        statusPaxgNet: "Подтвердите перевод PAXG получателю в кошельке...",
+        statusPaxgFee: "Подтвердите комиссию 0.25% PAXG в кошельке...",
+        statusPaxgFeeFail: "Получатель оплачен. Hash: {hash}. Перевод комиссии не завершился.",
         statusPreparing: "Подготовка перевода {symbol}...",
         statusSubmitted: "Транзакция отправлена. Ожидание подтверждения...\nHash: {hash}",
         statusDone: "Перевод выполнен.\nHash транзакции: {hash}",
@@ -889,15 +918,15 @@
         notConnected: "未连接",
         network: "Polygon 主网",
         title: "即时转账",
-        desc: "在 Polygon 上直接进行 POL、USDT、USDC 和 PAXG 的钱包到钱包转账。SafeBridge 不收取佣金。收款人收到全额。",
-        feeNote: "输入金额即可查看收款人收到的全额。",
-        feeLine: "SafeBridge 手续费：免费 · Gas 费保留 · 收款人到账 {net} {symbol}",
-        feeLabel: "我们的佣金",
-        feeFree: "无",
+        desc: "在 Polygon 上发送 POL、USDT、USDC 或 PAXG。SafeBridge 手续费 0.25%。收款人收到净额。",
+        feeNote: "输入金额即可查看 0.25% 手续费和收款人收到的净额。",
+        feeLine: "我们的佣金：{fee} {symbol} · 收款人到账 {net} {symbol}",
+        feeLabel: "我们的佣金（0.25%）",
+        feeFree: "0.25%",
         gasLabel: "网络 gas",
         gasStays: "在钱包中支付",
         netLabel: "收款人到账",
-        trustContract: "无佣金",
+        trustContract: "手续费 0.25%",
         trustNoSeed: "从不索要助记词",
         trustGas: "网络 gas 需要少量 POL",
         guideTitle: "如何连接",
@@ -946,6 +975,11 @@
         statusBadAddress: "收款钱包地址无效。",
         statusBadAmount: "请输入大于 0 的金额。",
         statusApproving: "请授权转账合约使用 {symbol}...",
+        statusTokenBlocked: "当前 Instant 合约不能发送 PAXG。请使用 POL、USDT 或 USDC。",
+        statusInsufficient: "已连接钱包中的 {symbol} 不足。",
+        statusPaxgNet: "请在钱包中确认向收款人转出 PAXG...",
+        statusPaxgFee: "请在钱包中确认 0.25% 的 PAXG 手续费...",
+        statusPaxgFeeFail: "收款人已收到款项。哈希：{hash}。手续费转账未完成。",
         statusPreparing: "正在准备 {symbol} 转账...",
         statusSubmitted: "交易已提交，等待确认...\n哈希：{hash}",
         statusDone: "转账已完成。\n交易哈希：{hash}",
@@ -960,15 +994,15 @@
         notConnected: "Sin conexión",
         network: "Polygon Mainnet",
         title: "Transferencia instantánea",
-        desc: "Transferencia directa de billetera a billetera de POL, USDT, USDC y PAXG en Polygon. SafeBridge no cobra comisión. El destinatario recibe el importe completo.",
-        feeNote: "Introduce un importe para ver el total que recibe el destinatario.",
-        feeLine: "Comisión SafeBridge: gratis · El gas se mantiene · El destinatario recibe {net} {symbol}",
-        feeLabel: "Nuestra comisión",
-        feeFree: "Ninguna",
+        desc: "Envía POL, USDT, USDC o PAXG en Polygon. La comisión de SafeBridge es del 0.25%. El destinatario recibe el neto.",
+        feeNote: "Introduce un importe para ver la comisión del 0.25% y el neto que recibe el destinatario.",
+        feeLine: "Nuestra comisión: {fee} {symbol} · El destinatario recibe {net} {symbol}",
+        feeLabel: "Nuestra comisión (0.25%)",
+        feeFree: "0.25%",
         gasLabel: "Gas de la red",
         gasStays: "Se paga en la billetera",
         netLabel: "El destinatario recibe",
-        trustContract: "Sin comisión",
+        trustContract: "Comisión 0.25%",
         trustNoSeed: "Nunca pide la frase de recuperación",
         trustGas: "Un poco de POL para el gas de la red",
         guideTitle: "Cómo conectar",
@@ -1017,6 +1051,11 @@
         statusBadAddress: "La dirección del destinatario no es válida.",
         statusBadAmount: "Introduce un importe mayor que 0.",
         statusApproving: "Aprueba el gasto de {symbol} para el contrato de transferencia...",
+        statusTokenBlocked: "Este contrato Instant no puede enviar PAXG. Usa POL, USDT o USDC.",
+        statusInsufficient: "No hay suficiente {symbol} en la billetera conectada.",
+        statusPaxgNet: "Confirma en la billetera la transferencia de PAXG al destinatario...",
+        statusPaxgFee: "Confirma en la billetera la comisión del 0.25% en PAXG...",
+        statusPaxgFeeFail: "El destinatario ya cobró. Hash: {hash}. La comisión no se completó.",
         statusPreparing: "Preparando la transferencia de {symbol}...",
         statusSubmitted: "Transacción enviada. Esperando confirmación...\nHash: {hash}",
         statusDone: "Transferencia completada.\nHash de la transacción: {hash}",
@@ -1031,15 +1070,15 @@
         notConnected: "未接続",
         network: "Polygon メインネット",
         title: "即時送金",
-        desc: "Polygon で POL、USDT、USDC、PAXG をウォレットからウォレットへ直接送金します。SafeBridge は手数料を取りません。受取人は全額を受け取ります。",
-        feeNote: "金額を入れると受取人が受け取る全額が見えます。",
-        feeLine: "SafeBridge 手数料: 無料 · ガス手数料は残る · 受取額 {net} {symbol}",
-        feeLabel: "当社の手数料",
-        feeFree: "なし",
+        desc: "Polygon で POL、USDT、USDC、PAXG を送ります。SafeBridge 手数料は 0.25%。受取人は純額を受け取ります。",
+        feeNote: "金額を入れると 0.25% の手数料と受取人の純額が見えます。",
+        feeLine: "当社の手数料: {fee} {symbol} · 受取額 {net} {symbol}",
+        feeLabel: "当社の手数料（0.25%）",
+        feeFree: "0.25%",
         gasLabel: "ネットワークガス",
         gasStays: "ウォレットで支払う",
         netLabel: "受取額",
-        trustContract: "手数料なし",
+        trustContract: "手数料 0.25%",
         trustNoSeed: "リカバリーフレーズは求めません",
         trustGas: "ネットワークガス用に少量の POL",
         guideTitle: "接続方法",
@@ -1088,6 +1127,11 @@
         statusBadAddress: "受取ウォレットアドレスが正しくありません。",
         statusBadAmount: "0 より大きい金額を入力してください。",
         statusApproving: "送金コントラクトに {symbol} の使用を承認してください...",
+        statusTokenBlocked: "この Instant コントラクトは PAXG を送れません。POL、USDT、USDC を使ってください。",
+        statusInsufficient: "接続中のウォレットに {symbol} が足りません。",
+        statusPaxgNet: "ウォレットで受取人への PAXG 送金を確認してください...",
+        statusPaxgFee: "ウォレットで 0.25% の PAXG 手数料を確認してください...",
+        statusPaxgFeeFail: "受取人への送金は完了しました。ハッシュ: {hash}。手数料の送金は完了していません。",
         statusPreparing: "{symbol} の送金を準備しています...",
         statusSubmitted: "トランザクションを送信しました。承認を待っています...\nハッシュ: {hash}",
         statusDone: "送金が完了しました。\nトランザクションハッシュ: {hash}",
@@ -1102,15 +1146,15 @@
         notConnected: "연결 안 됨",
         network: "Polygon 메인넷",
         title: "즉시 전송",
-        desc: "Polygon에서 POL, USDT, USDC, PAXG를 지갑에서 지갑으로 직접 전송합니다. SafeBridge는 수수료를 받지 않습니다. 받는 사람은 전액을 받습니다.",
-        feeNote: "금액을 입력하면 받는 전액이 보입니다.",
-        feeLine: "SafeBridge 수수료: 무료 · 가스 수수료는 유지 · 받는 금액 {net} {symbol}",
-        feeLabel: "우리 수수료",
-        feeFree: "없음",
+        desc: "Polygon에서 POL, USDT, USDC, PAXG를 보냅니다. SafeBridge 수수료는 0.25%입니다. 받는 사람은 순액을 받습니다.",
+        feeNote: "금액을 입력하면 0.25% 수수료와 받는 순액이 보입니다.",
+        feeLine: "우리 수수료: {fee} {symbol} · 받는 금액 {net} {symbol}",
+        feeLabel: "우리 수수료 (0.25%)",
+        feeFree: "0.25%",
         gasLabel: "네트워크 가스",
         gasStays: "지갑에서 결제",
         netLabel: "받는 금액",
-        trustContract: "수수료 없음",
+        trustContract: "수수료 0.25%",
         trustNoSeed: "복구 문구를 묻지 않습니다",
         trustGas: "네트워크 가스용 POL 조금",
         guideTitle: "연결 방법",
@@ -1159,6 +1203,11 @@
         statusBadAddress: "받는 지갑 주소가 올바르지 않습니다.",
         statusBadAmount: "0보다 큰 금액을 입력하세요.",
         statusApproving: "전송 컨트랙트에 {symbol} 사용을 승인하세요...",
+        statusTokenBlocked: "이 Instant 컨트랙트는 PAXG를 보낼 수 없습니다. POL, USDT, USDC를 사용하세요.",
+        statusInsufficient: "연결된 지갑에 {symbol}이 부족합니다.",
+        statusPaxgNet: "지갑에서 받는 사람에게 보낼 PAXG 전송을 확인하세요...",
+        statusPaxgFee: "지갑에서 0.25% PAXG 수수료를 확인하세요...",
+        statusPaxgFeeFail: "받는 사람에게 지급되었습니다. 해시: {hash}. 수수료 전송은 완료되지 않았습니다.",
         statusPreparing: "{symbol} 전송을 준비하는 중...",
         statusSubmitted: "거래가 제출되었습니다. 확인을 기다리는 중...\n해시: {hash}",
         statusDone: "전송이 완료되었습니다.\n거래 해시: {hash}",
@@ -1173,15 +1222,15 @@
         notConnected: "Bağlı değil",
         network: "Polygon Ana Ağ",
         title: "Anında Transfer",
-        desc: "Polygon’da POL, USDT, USDC ve PAXG için cüzdandan cüzdana doğrudan transfer. SafeBridge komisyon almaz. Alıcı tutarın tamamını alır.",
-        feeNote: "SafeBridge komisyon almaz. Tutarı yaz; alıcıya gidecek tam tutarı gör.",
-        feeLine: "Komisyonumuz: yok · Alıcıya {net} {symbol}",
-        feeLabel: "Komisyonumuz",
-        feeFree: "Yok",
+        desc: "Polygon’da POL, USDT, USDC veya PAXG gönder. SafeBridge ücreti %0.25. Alıcı net tutarı alır.",
+        feeNote: "Tutarı yaz; %0.25 ücreti ve alıcının alacağı net tutarı gör.",
+        feeLine: "Komisyonumuz: {fee} {symbol} · Alıcıya {net} {symbol}",
+        feeLabel: "Komisyonumuz (%0.25)",
+        feeFree: "%0.25",
         gasLabel: "Ağ gas’ı",
         gasStays: "Cüzdanda ödenir",
         netLabel: "Alıcıya giden",
-        trustContract: "Komisyon yok",
+        trustContract: "Ücret %0.25",
         trustNoSeed: "Kurtarma ifadesi istemeyiz",
         trustGas: "Ağ gas’ı için biraz POL",
         guideTitle: "Nasıl bağlanır",
@@ -1230,6 +1279,11 @@
         statusBadAddress: "Alıcı cüzdan adresi geçersiz.",
         statusBadAmount: "0’dan büyük geçerli bir tutar gir.",
         statusApproving: "Transfer sözleşmesi için {symbol} harcamasını onayla...",
+        statusTokenBlocked: "Bu Instant sözleşmesi PAXG gönderemez. POL, USDT veya USDC kullan.",
+        statusInsufficient: "Bağlı cüzdanda yeterli {symbol} yok.",
+        statusPaxgNet: "Alıcıya PAXG transferini cüzdanda onayla...",
+        statusPaxgFee: "%0.25 PAXG ücretini cüzdanda onayla...",
+        statusPaxgFeeFail: "Alıcıya ödeme gitti. Hash: {hash}. Ücret transferi tamamlanmadı.",
         statusPreparing: "{symbol} transferi hazırlanıyor...",
         statusSubmitted: "İşlem gönderildi. Onay bekleniyor...\nHash: {hash}",
         statusDone: "Transfer tamamlandı.\nİşlem hash: {hash}",
@@ -1244,15 +1298,15 @@
         notConnected: "غير متصل",
         network: "شبكة Polygon الرئيسية",
         title: "تحويل فوري",
-        desc: "تحويل مباشر من محفظة إلى محفظة لـ POL وUSDT وUSDC وPAXG على Polygon. SafeBridge لا يأخذ عمولة. يستلم المستلم المبلغ كاملًا.",
-        feeNote: "أدخل المبلغ لترى المبلغ الكامل الذي يستلمه المستلم.",
-        feeLine: "رسوم SafeBridge: مجاني · رسوم الغاز تبقى · يستلم المستلم {net} {symbol}",
-        feeLabel: "عمولتنا",
-        feeFree: "لا شيء",
+        desc: "أرسل POL أو USDT أو USDC أو PAXG على Polygon. عمولة SafeBridge 0.25%. يستلم المستلم المبلغ الصافي.",
+        feeNote: "أدخل المبلغ لترى رسوم 0.25% والمبلغ الصافي الذي يستلمه المستلم.",
+        feeLine: "عمولتنا: {fee} {symbol} · يستلم المستلم {net} {symbol}",
+        feeLabel: "عمولتنا (0.25%)",
+        feeFree: "0.25%",
         gasLabel: "غاز الشبكة",
         gasStays: "يُدفع في المحفظة",
         netLabel: "يستلم المستلم",
-        trustContract: "بلا عمولة",
+        trustContract: "رسوم 0.25%",
         trustNoSeed: "لا نطلب عبارة الاسترداد",
         trustGas: "قليل من POL لغاز الشبكة",
         guideTitle: "كيفية الربط",
@@ -1301,6 +1355,11 @@
         statusBadAddress: "عنوان محفظة المستلم غير صالح.",
         statusBadAmount: "أدخل مبلغًا أكبر من 0.",
         statusApproving: "وافق على إنفاق {symbol} لعقد التحويل...",
+        statusTokenBlocked: "عقد Instant هذا لا يرسل PAXG. استخدم POL أو USDT أو USDC.",
+        statusInsufficient: "لا يوجد ما يكفي من {symbol} في المحفظة المتصلة.",
+        statusPaxgNet: "أكد في المحفظة تحويل PAXG إلى المستلم...",
+        statusPaxgFee: "أكد في المحفظة رسوم PAXG بنسبة 0.25%...",
+        statusPaxgFeeFail: "استلم المستلم المبلغ. التجزئة: {hash}. لم يكتمل تحويل الرسوم.",
         statusPreparing: "جارٍ تجهيز تحويل {symbol}...",
         statusSubmitted: "أُرسلت المعاملة. بانتظار التأكيد...\nالتجزئة: {hash}",
         statusDone: "اكتمل التحويل.\nتجزئة المعاملة: {hash}",
@@ -1345,9 +1404,7 @@
     }
 
     function syncOwnerLanguage() {
-      if (window.SB_isOwnerAccount(connectedAccount)) applyLanguage("tr");
-      else if (uiLang === "tr") applyLanguage("en");
-      else initLanguageSelect();
+      applyLanguage(window.SB_langForWallet(connectedAccount, uiLang));
     }
 
     function applyLanguage(lang) {
@@ -1665,9 +1722,60 @@
         }
       });
 
-      ethereumProvider.on("chainChanged", () => {
-        if (activeEthereum === ethereumProvider) window.location.reload();
+      ethereumProvider.on("chainChanged", (chainId) => {
+        if (activeEthereum !== ethereumProvider) return;
+        if (switchedInPlace && Number(chainId) === CONFIG.chainIdDec) return;
+        window.location.reload();
       });
+    }
+
+    let switchedInPlace = false;
+
+    async function isPolygon(ethereumProvider) {
+      const chainId = await ethereumProvider.request({ method: "eth_chainId" });
+      return Number(chainId) === CONFIG.chainIdDec;
+    }
+
+    // Auto-connect can attach a wallet that is on another network, where these addresses hold no contract.
+    async function ensurePolygon() {
+      const ethereumProvider = activeEthereum;
+      if (!ethereumProvider) return false;
+      if (await isPolygon(ethereumProvider)) {
+        const network = await provider.getNetwork();
+        if (Number(network.chainId) === CONFIG.chainIdDec) return true;
+      } else {
+        switchedInPlace = true;
+        try {
+          await ethereumProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CONFIG.chainIdHex }] });
+        } catch (e) {
+          return false;
+        }
+        if (!(await isPolygon(ethereumProvider))) return false;
+      }
+      provider = new ethers.BrowserProvider(ethereumProvider);
+      signer = await provider.getSigner();
+      return true;
+    }
+
+    async function waitForTx(tx) {
+      try {
+        return await tx.wait();
+      } catch (e) {
+        if (e.code === "TRANSACTION_REPLACED" && !e.cancelled && e.receipt && e.receipt.status === 1) return e.receipt;
+        throw e;
+      }
+    }
+
+    function errorText(e, fallback) {
+      return e.shortMessage || e.reason || e.message || fallback;
+    }
+
+    function parseAmount(raw, token) {
+      try {
+        return ethers.parseUnits(String(raw || "0"), token.decimals);
+      } catch (e) {
+        return 0n;
+      }
     }
 
     function refreshConnectionLabels() {
@@ -1717,6 +1825,7 @@
       signer = await provider.getSigner();
       showConnectedWallet(accountAddress);
       if (window.SB && SB.track) SB.track("connect-instant");
+      if (!(await isPolygon(ethereumProvider))) return setStatus("statusSwitchNetwork", "error");
       setStatus(activeWalletName ? "statusConnectedNamed" : "statusConnected", "success", { name: activeWalletName || "" });
     }
 
@@ -1734,13 +1843,7 @@
 
       try {
         setStatus("statusConnecting", "info", { name: walletName });
-        activeEthereum = ethereumProvider;
-        activeWalletName = walletName;
-        bindProviderEvents(ethereumProvider);
-        provider = new ethers.BrowserProvider(ethereumProvider);
-
-        const chainId = await ethereumProvider.request({ method: 'eth_chainId' });
-        if (chainId !== CONFIG.chainIdHex) {
+        if (!(await isPolygon(ethereumProvider))) {
           try {
             await ethereumProvider.request({
               method: 'wallet_switchEthereumChain',
@@ -1751,14 +1854,20 @@
           }
         }
 
-        const accounts = await provider.send("eth_requestAccounts", []);
-        signer = await provider.getSigner();
+        const nextProvider = new ethers.BrowserProvider(ethereumProvider);
+        const accounts = await nextProvider.send("eth_requestAccounts", []);
+        const nextSigner = await nextProvider.getSigner();
+        activeEthereum = ethereumProvider;
+        activeWalletName = walletName;
+        bindProviderEvents(ethereumProvider);
+        provider = nextProvider;
+        signer = nextSigner;
         rememberWallet(rdns || WALLETS.find((wallet) => wallet.name === walletName)?.rdns);
         showConnectedWallet(accounts[0]);
         closeWalletPicker();
         setStatus("statusConnectedNamed", "success", { name: walletName });
       } catch (e) {
-        setStatus(e.reason || e.message || "statusConnectFail", "error");
+        setStatus(errorText(e, "statusConnectFail"), "error");
       }
     }
 
@@ -1827,33 +1936,110 @@
       const rawAmount = document.getElementById("amount")?.value.trim();
       const selectedKey = document.getElementById("assetSelect")?.value;
       const token = TOKENS[selectedKey] || TOKENS.POL;
-      const gross = Number(rawAmount);
-      if (!Number.isFinite(gross) || gross <= 0) {
+      if (typeof ethers === "undefined") return;
+      const grossUnits = parseAmount(rawAmount, token);
+      if (grossUnits <= 0n) {
         box.classList.remove("has-amount");
         if (idle) {
           idle.hidden = false;
           idle.textContent = t("feeNote");
         }
         if (live) live.hidden = true;
+        if (feeEl) feeEl.textContent = t("feeFree");
         return;
       }
-      const netText = `${formatFeeAmount(gross)} ${token.symbol}`;
+      const feeUnits = (grossUnits * CONFIG.feeBps) / CONFIG.feeDenominator;
+      const netUnits = grossUnits - feeUnits;
       box.classList.add("has-amount");
       if (idle) idle.hidden = true;
       if (live) live.hidden = false;
-      if (feeEl) feeEl.textContent = t("feeFree");
-      if (netEl) netEl.textContent = netText;
+      if (feeEl) feeEl.textContent = `${formatFeeAmount(ethers.formatUnits(feeUnits, token.decimals))} ${token.symbol}`;
+      if (netEl) netEl.textContent = `${formatFeeAmount(ethers.formatUnits(netUnits, token.decimals))} ${token.symbol}`;
+    }
+
+    function tokenAllowedByInstant(token) {
+      if (!token || token.type === "native") return true;
+      const allowed = [
+        "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+        "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359"
+      ];
+      return allowed.includes(String(token.address || "").toLowerCase());
+    }
+
+    function isPaxgToken(token) {
+      return String(token?.address || "").toLowerCase() === "0x553d3d295e0f695b9228246232edf400ed3560b5";
+    }
+
+    async function sendPaxgTransfer(recipient, parsedAmount, token) {
+      const feeUnits = (parsedAmount * CONFIG.feeBps) / CONFIG.feeDenominator;
+      const netUnits = parsedAmount - feeUnits;
+      if (netUnits <= 0n) throw new Error(t("statusBadAmount"));
+
+      const erc20 = new ethers.Contract(token.address, ERC20_ABI, signer);
+      setStatus("statusPaxgNet", "info");
+      const netTx = await erc20.transfer(recipient, netUnits);
+      setStatus("statusSubmitted", "info", { hash: netTx.hash });
+      const netReceipt = await waitForTx(netTx);
+      document.getElementById("amount").value = "";
+      updateFeePreview();
+
+      if (feeUnits > 0n) {
+        try {
+          setStatus("statusPaxgFee", "info");
+          const feeTx = await erc20.transfer(CONFIG.feeRecipient, feeUnits);
+          setStatus("statusSubmitted", "info", { hash: feeTx.hash });
+          await waitForTx(feeTx);
+        } catch (feeError) {
+          if (window.SB && SB.track) SB.track("tx-instant-send");
+          setStatus("statusPaxgFeeFail", "error", { hash: netReceipt.hash });
+          return;
+        }
+      }
+
+      if (window.SB && SB.track) SB.track("tx-instant-send");
+      setStatus("statusDone", "success", { hash: netReceipt.hash });
+    }
+
+    async function ensureExactAllowance(token, owner, amount) {
+      const erc20 = new ethers.Contract(token.address, ERC20_ALLOW_ABI, signer);
+      const current = await erc20.allowance(owner, CONFIG.instantContract);
+      if (current >= amount) return;
+      if (current > 0n) {
+        setStatus("statusApproving", "info", { symbol: token.symbol });
+        const resetTx = await erc20.approve(CONFIG.instantContract, 0);
+        await waitForTx(resetTx);
+      }
+      setStatus("statusApproving", "info", { symbol: token.symbol });
+      const approveTx = await erc20.approve(CONFIG.instantContract, amount);
+      await waitForTx(approveTx);
     }
 
     function isSafeAddress(value) {
       if (!ethers.isAddress(value)) return false;
       const lower = value.toLowerCase();
+      const blocked = [ethers.ZeroAddress, CONFIG.instantContract, ...Object.values(TOKENS).map((item) => item.address || "")];
+      if (blocked.some((address) => address.toLowerCase() === lower)) return false;
       const upper = value.toUpperCase();
       if (value === lower || value === upper) return true;
       try { return ethers.getAddress(value) === value; } catch (e) { return false; }
     }
 
+    let sending = false;
+
     async function sendTransfer() {
+      if (sending) return;
+      sending = true;
+      const button = document.querySelector(".btn-send");
+      if (button) button.disabled = true;
+      try {
+        await runTransfer();
+      } finally {
+        sending = false;
+        if (button) button.disabled = false;
+      }
+    }
+
+    async function runTransfer() {
       if (!signer) {
         openWalletPicker();
         return setStatus("statusConnectFirst", "error");
@@ -1865,28 +2051,41 @@
       const token = TOKENS[selectedKey];
 
       if (!isSafeAddress(recipient)) return setStatus("statusBadAddress", "error");
-      if (!rawAmount || Number(rawAmount) <= 0) return setStatus("statusBadAmount", "error");
+      const parsedAmount = parseAmount(rawAmount, token);
+      if (parsedAmount <= 0n) return setStatus("statusBadAmount", "error");
+      if (!isPaxgToken(token) && !tokenAllowedByInstant(token)) return setStatus("statusTokenBlocked", "error");
 
       try {
-        const parsedAmount = ethers.parseUnits(rawAmount, token.decimals);
+        if (!(await ensurePolygon())) return setStatus("statusSwitchNetwork", "error");
+        const owner = await signer.getAddress();
+        const balance = token.type === "native"
+          ? await provider.getBalance(owner)
+          : await new ethers.Contract(token.address, ERC20_ABI, signer).balanceOf(owner);
+        if (balance < parsedAmount) return setStatus("statusInsufficient", "error", { symbol: token.symbol });
+        if (isPaxgToken(token)) {
+          await sendPaxgTransfer(recipient, parsedAmount, token);
+          return;
+        }
+        const instant = new ethers.Contract(CONFIG.instantContract, INSTANT_ABI, signer);
+        if (token.type !== "native") {
+          await ensureExactAllowance(token, owner, parsedAmount);
+        }
         setStatus("statusPreparing", "info", { symbol: token.symbol });
 
-        let tx;
-        if (token.type === "native") {
-          tx = await signer.sendTransaction({ to: recipient, value: parsedAmount });
-        } else {
-          const tokenContract = new ethers.Contract(token.address, ERC20_ABI, signer);
-          const data = tokenContract.interface.encodeFunctionData("transfer", [recipient, parsedAmount]);
-          tx = await signer.sendTransaction({ to: token.address, data });
-        }
+        const tokenAddress = token.type === "native" ? ethers.ZeroAddress : token.address;
+        const tx = await instant.send(recipient, tokenAddress, parsedAmount, {
+          value: token.type === "native" ? parsedAmount : 0
+        });
 
         setStatus("statusSubmitted", "info", { hash: tx.hash });
-        const receipt = await tx.wait();
+        const receipt = await waitForTx(tx);
+        document.getElementById("amount").value = "";
+        updateFeePreview();
 
         if (window.SB && SB.track) SB.track("tx-instant-send");
         setStatus("statusDone", "success", { hash: receipt.hash });
       } catch (e) {
-        setStatus(e.reason || e.message || "statusTransferFail", "error");
+        setStatus(errorText(e, "statusTransferFail"), "error");
       }
     }
 
@@ -1907,6 +2106,7 @@
       } catch (err) {
         return setStatus("statusEthersAdblock", "error");
       }
+      updateFeePreview();
 
       await new Promise((resolve) => setTimeout(resolve, 80));
       window.dispatchEvent(new Event("eip6963:requestProvider"));

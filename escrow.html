@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    if (location.protocol === "http:" && /(^|\.)safebridgeglobal\.com$/.test(location.hostname)) {
+      location.replace("https:" + location.href.slice(5));
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SafeBridge Global - Polygon Escrow</title>
   
@@ -330,7 +335,7 @@
     <header class="header">
       <div>
         <h1 class="title"><a href="index.html" style="color:inherit;text-decoration:none">SafeBridge Global</a></h1>
-        <p class="subtitle" data-i18n="subtitle">Polygon Mainnet • POL / USDT / USDT.e / PAXG Escrow System</p>
+        <p class="subtitle" data-i18n="subtitle">Polygon Mainnet • POL / USDT / USDC Escrow System</p>
       </div>
 
       <div class="wallet-box">
@@ -342,7 +347,7 @@
     </header>
 
     <div class="notice-box" data-i18n="notice">
-      This version supports POL, USDT, USDT.e and PAXG on Polygon Mainnet. A 0.25% fee is deducted from the sender's total. You need a little POL for gas before connecting. The remaining amount becomes the net escrow value.
+      This version supports POL, USDT and USDC on Polygon Mainnet. A 0.25% fee is deducted from the sender's total. You need a little POL for gas before connecting. The remaining amount becomes the net escrow value.
     </div>
 
     <div id="statusBox" class="status-box">System initializing...</div>
@@ -369,8 +374,7 @@
             <select id="assetSelect" onchange="updatePreviewSummary()">
               <option value="POL">POL</option>
               <option value="USDT">USDT</option>
-              <option value="USDTE">USDT.e</option>
-              <option value="PAXG">PAXG</option>
+              <option value="USDC">USDC</option>
             </select>
           </div>
 
@@ -421,11 +425,11 @@
           <div class="mini-card" style="margin-top:12px;">
             <div class="mini-label" data-i18n="approvalTitle">Approval Flow</div>
             <div id="approvalFlowText" style="font-size:13px; color:var(--text);">
-              POL uses a single transaction. ERC-20 assets such as USDT, USDT.e and PAXG require two steps: first Approve, then Create Escrow.
+              POL uses a single transaction. ERC-20 assets such as USDT and USDC require two steps: first Approve, then Create Escrow.
             </div>
           </div>
 
-          <button class="btn btn-success" onclick="createEscrow()" data-i18n="createLock">Lock this payment</button>
+          <button class="btn btn-success" data-tx-btn onclick="createEscrow()" data-i18n="createLock">Lock this payment</button>
         </div>
 
         <div id="panelRelease" class="tab-panel">
@@ -438,7 +442,7 @@
             <label data-i18n="secretLabel">Secret Password</label>
             <input type="text" id="relPass" data-i18n-placeholder="secretPlaceholder" placeholder="Secret password" />
           </div>
-          <button class="btn btn-primary" style="width:100%;" onclick="releaseEscrow()" data-i18n="verifyClaim">Verify & Claim</button>
+          <button class="btn btn-primary" style="width:100%;" data-tx-btn onclick="releaseEscrow()" data-i18n="verifyClaim">Verify & Claim</button>
         </div>
 
         <div id="panelRefund" class="tab-panel">
@@ -447,7 +451,7 @@
             <label data-i18n="txIdLabel">Transaction ID</label>
             <input type="number" id="refTxId" placeholder="" min="0" step="1" />
           </div>
-          <button class="btn btn-warning" onclick="refundEscrow()" data-i18n="requestRefund">Request Refund</button>
+          <button class="btn btn-warning" data-tx-btn onclick="refundEscrow()" data-i18n="requestRefund">Request Refund</button>
         </div>
 
         <div id="panelDash" class="tab-panel">
@@ -466,7 +470,7 @@
         <ol class="ready">
           <li data-i18n="readyWallet">A wallet on Polygon, plus a little POL for the network fee.</li>
           <li data-i18n="readyWho">The other person's wallet address.</li>
-          <li data-i18n="readyPol">POL is one confirmation. USDT, USDT.e and PAXG ask you to approve, then lock.</li>
+          <li data-i18n="readyPol">POL is one confirmation. USDT and USDC ask you to approve, then lock.</li>
         </ol>
         <div class="mini-card">
           <div class="mini-label" data-i18n="outputLabel">Transaction Output</div>
@@ -489,7 +493,7 @@
             </div>
             <div class="mini-card">
               <div class="mini-label" data-i18n="tokenConfigLabel">Token Configuration</div>
-              <div class="mono" id="tokenConfigBox" data-i18n="tokenConfigValue">POL (Native) | USDT | USDT.e | PAXG</div>
+              <div class="mono" id="tokenConfigBox" data-i18n="tokenConfigValue">POL (Native) | USDT | USDC</div>
             </div>
           </div>
         </details>
@@ -515,8 +519,8 @@
   </div>
 
   <script src="track.js"></script>
-  <script src="escrow-i18n.js"></script>
-  <script src="owner-lang.js"></script>
+  <script src="escrow-i18n.js?v=2"></script>
+  <script src="owner-lang.js?v=2"></script>
   <script>
     const APP_CONFIG = {
       escrowContract: "0x5230E2Ffa810d04eF2d6add04c47B1a4eE179f38",
@@ -528,10 +532,11 @@
 
     const TOKENS = {
       POL: { symbol: "POL", type: "native", address: null, decimals: 18 },
-      USDT: { symbol: "USDT", type: "erc20", address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", decimals: 6 },
-      USDTE: { symbol: "USDT.e", type: "erc20", address: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", decimals: 6 },
-      PAXG: { symbol: "PAXG", type: "erc20", address: "0x714DB550b574b3e927Fb3d93E26127d15721d4c2", decimals: 18 }
+      USDT: { symbol: "USDT", type: "erc20", address: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", decimals: 6 },
+      USDC: { symbol: "USDC", type: "erc20", address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", decimals: 6 }
     };
+
+    const READ_RPCS = ["https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org", "https://1rpc.io/matic"];
 
     const ESCROW_ABI = [
       "function createEscrow(address payable recipient, address token, uint256 grossAmount, bytes32 passwordCommit, uint256 duration) external payable",
@@ -545,8 +550,104 @@
 
     const ERC20_ABI = [
       "function approve(address spender, uint256 amount) external returns (bool)",
-      "function allowance(address owner, address spender) external view returns (uint256)"
+      "function allowance(address owner, address spender) external view returns (uint256)",
+      "function balanceOf(address owner) external view returns (uint256)"
     ];
+
+    let activeEthereum = null;
+    let switchedInPlace = false;
+    let busy = false;
+    const boundProviders = new WeakSet();
+
+    async function isPolygon(ethereumProvider) {
+      const chainId = await ethereumProvider.request({ method: "eth_chainId" });
+      return Number(chainId) === APP_CONFIG.chainIdDec;
+    }
+
+    async function attachWallet(ethereumProvider, account) {
+      const nextProvider = new ethers.BrowserProvider(ethereumProvider);
+      const nextSigner = await nextProvider.getSigner();
+      activeEthereum = ethereumProvider;
+      provider = nextProvider;
+      signer = nextSigner;
+      connectedAccount = account || await nextSigner.getAddress();
+      escrowContract = new ethers.Contract(APP_CONFIG.escrowContract, ESCROW_ABI, signer);
+      bindProviderEvents(ethereumProvider);
+    }
+
+    function bindProviderEvents(ethereumProvider) {
+      if (boundProviders.has(ethereumProvider) || typeof ethereumProvider.on !== "function") return;
+      boundProviders.add(ethereumProvider);
+      ethereumProvider.on('accountsChanged', async (accs) => {
+        if (activeEthereum !== ethereumProvider) return;
+        if (accs.length > 0) await autoConnectWallet(ethereumProvider, accs[0]);
+        else disconnectState();
+      });
+      ethereumProvider.on('chainChanged', (chainId) => {
+        if (activeEthereum !== ethereumProvider) return;
+        if (switchedInPlace && Number(chainId) === APP_CONFIG.chainIdDec) return;
+        window.location.reload();
+      });
+    }
+
+    // Auto-connect can attach a wallet that is on another network, where the escrow address holds no contract.
+    async function ensurePolygon() {
+      const ethereumProvider = activeEthereum;
+      if (!ethereumProvider) return false;
+      if (await isPolygon(ethereumProvider)) {
+        const network = await provider.getNetwork();
+        if (Number(network.chainId) === APP_CONFIG.chainIdDec) return true;
+      } else {
+        switchedInPlace = true;
+        try {
+          await ethereumProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: APP_CONFIG.chainIdHex }] });
+        } catch (e) {
+          return false;
+        }
+        if (!(await isPolygon(ethereumProvider))) return false;
+      }
+      await attachWallet(ethereumProvider);
+      return true;
+    }
+
+    async function waitForTx(tx) {
+      try {
+        return await tx.wait();
+      } catch (e) {
+        if (e.code === "TRANSACTION_REPLACED" && !e.cancelled && e.receipt && e.receipt.status === 1) return e.receipt;
+        throw e;
+      }
+    }
+
+    function errorText(e, fallback) {
+      return e.reason || e.shortMessage || e.message || fallback;
+    }
+
+    function guardTx(action, failKey) {
+      return async function () {
+        if (busy) return;
+        if (!signer || !escrowContract) {
+          connectWallet();
+          return setStatus("statusConnectFirst", "error");
+        }
+        busy = true;
+        const buttons = document.querySelectorAll("[data-tx-btn]");
+        buttons.forEach((btn) => { btn.disabled = true; });
+        try {
+          if (!(await ensurePolygon())) return setStatus("statusSwitchNetwork", "error");
+          await action();
+        } catch (e) {
+          setStatus(errorText(e, failKey), "error");
+        } finally {
+          busy = false;
+          buttons.forEach((btn) => { btn.disabled = false; });
+        }
+      };
+    }
+
+    function isTxId(value) {
+      return /^\d+$/.test(value);
+    }
 
     let provider = null;
     let signer = null;
@@ -593,9 +694,7 @@
     }
 
     function syncOwnerLanguage() {
-      if (window.SB_isOwnerAccount(connectedAccount)) applyLanguage("tr");
-      else if (uiLang === "tr") applyLanguage("en");
-      else initLanguageSelect();
+      applyLanguage(window.SB_langForWallet(connectedAccount, uiLang));
     }
 
     function refreshConnectionLabels() {
@@ -648,20 +747,6 @@
           console.warn('Auto-connect check failed:', e);
           setStatus("statusReady");
         }
-
-        // Cüzdan içi hesap değiştirildiğinde anında senkronize et
-        window.ethereum.on('accountsChanged', async (accs) => {
-          if (accs.length > 0) {
-            await autoConnectWallet(window.ethereum, accs[0]);
-          } else {
-            disconnectState();
-          }
-        });
-
-        // Ağ değiştirildiğinde sayfayı güvenle yenile
-        window.ethereum.on('chainChanged', () => {
-          window.location.reload();
-        });
       } else {
         setStatus("statusNoProvider", "error");
       }
@@ -670,14 +755,12 @@
     async function autoConnectWallet(ethereumProvider, accountAddress) {
       try {
         await ensureEthersLoaded();
-        provider = new ethers.BrowserProvider(ethereumProvider);
-        signer = await provider.getSigner();
-        connectedAccount = accountAddress;
-        escrowContract = new ethers.Contract(APP_CONFIG.escrowContract, ESCROW_ABI, signer);
+        await attachWallet(ethereumProvider, accountAddress);
 
         refreshConnectionLabels();
         syncOwnerLanguage();
         if (window.SB && SB.track) SB.track("connect-escrow");
+        if (!(await isPolygon(ethereumProvider))) return setStatus("statusSwitchNetwork", "error");
         setStatus("statusConnectedShort", "success", { address: `${connectedAccount.substring(0, 6)}...${connectedAccount.substring(38)}` });
       } catch (e) {
         console.error("Auto connection failed:", e);
@@ -689,6 +772,7 @@
       signer = null;
       connectedAccount = null;
       escrowContract = null;
+      activeEthereum = null;
       refreshConnectionLabels();
       syncOwnerLanguage();
       setStatus("statusDisconnected");
@@ -924,10 +1008,7 @@
       try {
         setStatus("statusConnecting", "info", { name: walletDetail.info.name });
         const eipProvider = walletDetail.provider;
-        provider = new ethers.BrowserProvider(eipProvider);
-
-        const chainId = await eipProvider.request({ method: 'eth_chainId' });
-        if (chainId !== APP_CONFIG.chainIdHex) {
+        if (!(await isPolygon(eipProvider))) {
           try {
             await eipProvider.request({
               method: 'wallet_switchEthereumChain',
@@ -938,17 +1019,15 @@
           }
         }
 
-        const accounts = await provider.send('eth_requestAccounts', []);
-        connectedAccount = accounts[0];
-        signer = await provider.getSigner();
-        escrowContract = new ethers.Contract(APP_CONFIG.escrowContract, ESCROW_ABI, signer);
+        const accounts = await eipProvider.request({ method: 'eth_requestAccounts' });
+        await attachWallet(eipProvider, accounts[0]);
 
         refreshConnectionLabels();
         syncOwnerLanguage();
         setStatus("statusNamedConnected", "success", { name: walletDetail.info.name });
         closeModal();
       } catch (e) {
-        setStatus(e.reason || e.message || "statusConnectError", "error");
+        setStatus(errorText(e, "statusConnectError"), "error");
       }
     }
 
@@ -977,10 +1056,16 @@
       document.getElementById('pass').value = p;
     }
 
-    function copyPass() {
-      const p = document.getElementById('pass').value.trim();
+    async function copyPass() {
+      const input = document.getElementById('pass');
+      const p = input.value.trim();
       if (!p) return setStatus("statusNoPassword", "error");
-      navigator.clipboard.writeText(p);
+      try {
+        await navigator.clipboard.writeText(p);
+      } catch (e) {
+        input.select();
+        if (!document.execCommand("copy")) return;
+      }
       setStatus("statusCopied", "success");
     }
 
@@ -1013,6 +1098,8 @@
     function isSafeAddress(value) {
       if (!ethers.isAddress(value)) return false;
       const lower = value.toLowerCase();
+      const blocked = [ethers.ZeroAddress, APP_CONFIG.escrowContract, TOKENS.USDT.address, TOKENS.USDC.address];
+      if (blocked.some((address) => address.toLowerCase() === lower)) return false;
       const upper = value.toUpperCase();
       if (value === lower || value === upper) return true;
       try { return ethers.getAddress(value) === value; } catch (e) { return false; }
@@ -1068,9 +1155,11 @@
       updateApprovalInfo();
     }
 
-    async function createEscrow() {
-      if (!signer || !escrowContract) return setStatus("statusConnectFirst", "error");
+    const createEscrow = guardTx(runCreateEscrow, "statusCreateFail");
+    const releaseEscrow = guardTx(runReleaseEscrow, "statusReleaseFail");
+    const refundEscrow = guardTx(runRefundEscrow, "statusRefundFail");
 
+    async function runCreateEscrow() {
       const recipient = document.getElementById('recipient').value.trim();
       const rawAmount = document.getElementById('amount').value.trim();
       const hours = document.getElementById('hours').value.trim();
@@ -1078,26 +1167,32 @@
       const token = getSelectedToken();
 
       if (!isSafeAddress(recipient)) return setStatus("statusBadAddress", "error");
-      if (!rawAmount || Number(rawAmount) <= 0) return setStatus("statusBadAmount", "error");
+      let grossAmountUnits = 0n;
+      try { grossAmountUnits = ethers.parseUnits(rawAmount || "0", token.decimals); } catch (e) {}
+      if (grossAmountUnits <= 0n) return setStatus("statusBadAmount", "error");
       if (!password || password.length < 8) return setStatus("statusShortPassword", "error");
-      if (hours === '' || Number(hours) < 1) return setStatus("statusBadHours", "error");
+      if (!/^\d+$/.test(hours) || Number(hours) < 1 || Number(hours) > 8760) return setStatus("statusBadHours", "error");
 
       try {
-        const grossAmountUnits = ethers.parseUnits(rawAmount, token.decimals);
         const durationSeconds = BigInt(hours) * 3600n;
         const passwordCommit = ethers.keccak256(ethers.toUtf8Bytes(password));
+        const owner = await signer.getAddress();
+        const balance = token.type === 'erc20'
+          ? await new ethers.Contract(token.address, ERC20_ABI, signer).balanceOf(owner)
+          : await provider.getBalance(owner);
+        if (balance < grossAmountUnits) return setStatus("statusInsufficient", "error", { symbol: token.symbol });
 
         if (token.type === 'erc20') {
           const tokenContract = new ethers.Contract(token.address, ERC20_ABI, signer);
           
           setStatus("statusChecking");
-          const currentAllowance = await tokenContract.allowance(connectedAccount, APP_CONFIG.escrowContract);
+          const currentAllowance = await tokenContract.allowance(owner, APP_CONFIG.escrowContract);
 
           if (currentAllowance < grossAmountUnits) {
             setStatus("statusApproveRequested");
             const approveTx = await tokenContract.approve(APP_CONFIG.escrowContract, grossAmountUnits);
             setStatus("statusApproveWaiting");
-            await approveTx.wait();
+            await waitForTx(approveTx);
             setStatus("statusApproved", "success");
           }
         }
@@ -1125,7 +1220,9 @@
         }
 
         setStatus("statusWaitingBlock");
-        const receipt = await tx.wait();
+        const receipt = await waitForTx(tx);
+        document.getElementById('amount').value = "";
+        updatePreviewSummary();
 
         let createdEvent = null;
         for (const log of receipt.logs) {
@@ -1168,23 +1265,22 @@
         if (window.SB && SB.track) SB.track("tx-escrow-create");
         setStatus("statusCreated", "success");
       } catch (e) {
-        setStatus(e.reason || e.message || "statusCreateFail", "error");
+        setStatus(errorText(e, "statusCreateFail"), "error");
       }
     }
 
-    async function releaseEscrow() {
-      if (!signer || !escrowContract) return setStatus("statusConnectFirst", "error");
+    async function runReleaseEscrow() {
       const txId = document.getElementById('relTxId').value.trim();
       const password = document.getElementById('relPass').value.trim();
 
-      if (txId === '') return setStatus("statusTxRequired", "error");
+      if (!isTxId(txId)) return setStatus("statusTxRequired", "error");
       if (!password) return setStatus("statusPasswordRequired", "error");
 
       try {
         setStatus("statusWaitingChain");
         const passwordCommit = ethers.keccak256(ethers.toUtf8Bytes(password));
         const tx = await escrowContract.releaseEscrow(txId, passwordCommit);
-        const receipt = await tx.wait();
+        const receipt = await waitForTx(tx);
 
         document.getElementById('resultBox').textContent = JSON.stringify({
           ok: true,
@@ -1195,19 +1291,18 @@
         if (window.SB && SB.track) SB.track("tx-escrow-release");
         setStatus("statusReleased", "success");
       } catch (e) {
-        setStatus(e.reason || e.message || "statusReleaseFail", "error");
+        setStatus(errorText(e, "statusReleaseFail"), "error");
       }
     }
 
-    async function refundEscrow() {
-      if (!signer || !escrowContract) return setStatus("statusConnectFirst", "error");
+    async function runRefundEscrow() {
       const txId = document.getElementById('refTxId').value.trim();
-      if (txId === '') return setStatus("statusTxRequired", "error");
+      if (!isTxId(txId)) return setStatus("statusTxRequired", "error");
 
       try {
         setStatus("statusWaitingChain");
         const tx = await escrowContract.refundEscrow(txId);
-        const receipt = await tx.wait();
+        const receipt = await waitForTx(tx);
 
         document.getElementById('resultBox').textContent = JSON.stringify({
           ok: true,
@@ -1217,23 +1312,39 @@
         }, null, 2);
         setStatus("statusRefunded", "success");
       } catch (e) {
-        setStatus(e.reason || e.message || "statusRefundFail", "error");
+        setStatus(errorText(e, "statusRefundFail"), "error");
       }
     }
 
     async function queryEscrow() {
       const txId = document.getElementById('qTxId').value.trim();
-      if (txId === '') return setStatus("statusTxRequired", "error");
+      if (!isTxId(txId)) return setStatus("statusTxRequired", "error");
+      document.getElementById('dashResult').style.display = 'none';
 
       try {
         setStatus("statusQuerying");
         await ensureEthersLoaded();
-        
-        const readProvider = provider || new ethers.JsonRpcProvider("https://polygon-rpc.com");
-        const readContract = new ethers.Contract(APP_CONFIG.escrowContract, ESCROW_ABI, readProvider);
 
-        const txData = await readContract.getTransaction(txId);
-        
+        const sources = READ_RPCS.map((url) => () => new ethers.JsonRpcProvider(url, APP_CONFIG.chainIdDec, { staticNetwork: true }));
+        if (provider && activeEthereum && await isPolygon(activeEthereum)) sources.unshift(() => provider);
+
+        let txData = null;
+        let lastError = null;
+        for (const source of sources) {
+          try {
+            const readContract = new ethers.Contract(APP_CONFIG.escrowContract, ESCROW_ABI, source());
+            txData = await Promise.race([
+              readContract.getTransaction(txId),
+              new Promise((_, reject) => setTimeout(() => reject(new Error(t("statusQueryFail"))), 8000))
+            ]);
+            break;
+          } catch (e) {
+            lastError = e;
+          }
+        }
+        if (!txData) throw lastError;
+        if (txData.sender === ethers.ZeroAddress) return setStatus("statusQueryFail", "error");
+
         const states = [t("stateActive"), t("stateReleased"), t("stateRefunded")];
         const tokenMeta = getTokenMetaByAddress(txData.token);
         
@@ -1262,7 +1373,7 @@
         }
         setStatus("statusQueryOk", "success");
       } catch (e) {
-        setStatus(e.reason || e.message || "statusQueryFail", "error");
+        setStatus(errorText(e, "statusQueryFail"), "error");
       }
     }
   </script>
