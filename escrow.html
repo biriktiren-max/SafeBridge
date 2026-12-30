@@ -335,7 +335,7 @@
     <header class="header">
       <div>
         <h1 class="title"><a href="index.html" style="color:inherit;text-decoration:none">SafeBridge Global</a></h1>
-        <p class="subtitle" data-i18n="subtitle">Polygon Mainnet • POL / USDT / USDC Escrow System</p>
+        <p class="subtitle" data-i18n="subtitle">Polygon Mainnet • POL / USDT / USDC / PAXG Escrow System</p>
       </div>
 
       <div class="wallet-box">
@@ -347,7 +347,7 @@
     </header>
 
     <div class="notice-box" data-i18n="notice">
-      This version supports POL, USDT and USDC on Polygon Mainnet. A 0.25% fee is deducted from the sender's total. You need a little POL for gas before connecting. The remaining amount becomes the net escrow value.
+      This version supports POL, USDT, USDC and PAXG on Polygon Mainnet. A 0.25% fee is deducted from the sender's total. You need a little POL for gas before connecting. The remaining amount becomes the net escrow value.
     </div>
 
     <div id="statusBox" class="status-box">System initializing...</div>
@@ -375,6 +375,7 @@
               <option value="POL">POL</option>
               <option value="USDT">USDT</option>
               <option value="USDC">USDC</option>
+              <option value="PAXG">PAXG</option>
             </select>
           </div>
 
@@ -425,7 +426,7 @@
           <div class="mini-card" style="margin-top:12px;">
             <div class="mini-label" data-i18n="approvalTitle">Approval Flow</div>
             <div id="approvalFlowText" style="font-size:13px; color:var(--text);">
-              POL uses a single transaction. ERC-20 assets such as USDT and USDC require two steps: first Approve, then Create Escrow.
+              POL uses a single transaction. ERC-20 assets such as USDT, USDC and PAXG require two steps: first Approve, then Create Escrow.
             </div>
           </div>
 
@@ -470,7 +471,7 @@
         <ol class="ready">
           <li data-i18n="readyWallet">A wallet on Polygon, plus a little POL for the network fee.</li>
           <li data-i18n="readyWho">The other person's wallet address.</li>
-          <li data-i18n="readyPol">POL is one confirmation. USDT and USDC ask you to approve, then lock.</li>
+          <li data-i18n="readyPol">POL is one confirmation. USDT, USDC and PAXG ask you to approve, then lock.</li>
         </ol>
         <div class="mini-card">
           <div class="mini-label" data-i18n="outputLabel">Transaction Output</div>
@@ -481,7 +482,7 @@
           <div class="meta-grid">
             <div class="mini-card">
               <div class="mini-label" data-i18n="contractLabel">Contract Address</div>
-              <div class="mono">0x5230E2Ffa810d04eF2d6add04c47B1a4eE179f38</div>
+              <div class="mono">0x5569Ee36d19381BA66cf2fD1bAE5553277165F0c</div>
             </div>
             <div class="mini-card">
               <div class="mini-label" data-i18n="feeRecipientLabel">Fee Recipient</div>
@@ -493,7 +494,7 @@
             </div>
             <div class="mini-card">
               <div class="mini-label" data-i18n="tokenConfigLabel">Token Configuration</div>
-              <div class="mono" id="tokenConfigBox" data-i18n="tokenConfigValue">POL (Native) | USDT | USDC</div>
+              <div class="mono" id="tokenConfigBox" data-i18n="tokenConfigValue">POL (Native) | USDT | USDC | PAXG</div>
             </div>
           </div>
         </details>
@@ -519,11 +520,11 @@
   </div>
 
   <script src="track.js"></script>
-  <script src="escrow-i18n.js?v=2"></script>
+  <script src="escrow-i18n.js?v=3"></script>
   <script src="owner-lang.js?v=2"></script>
   <script>
     const APP_CONFIG = {
-      escrowContract: "0x5230E2Ffa810d04eF2d6add04c47B1a4eE179f38",
+      escrowContract: "0x5569Ee36d19381BA66cf2fD1bAE5553277165F0c",
       feeRecipient: "0x68E0c1948900699E23a5490fcE4e376EDe21588D",
       feeRatePercent: 0.25,
       chainIdHex: "0x89",
@@ -533,7 +534,8 @@
     const TOKENS = {
       POL: { symbol: "POL", type: "native", address: null, decimals: 18 },
       USDT: { symbol: "USDT", type: "erc20", address: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", decimals: 6 },
-      USDC: { symbol: "USDC", type: "erc20", address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", decimals: 6 }
+      USDC: { symbol: "USDC", type: "erc20", address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", decimals: 6 },
+      PAXG: { symbol: "PAXG", type: "erc20", address: "0x553d3D295e0f695B9228246232eDF400ed3560B5", decimals: 18 }
     };
 
     const READ_RPCS = ["https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org", "https://1rpc.io/matic"];
@@ -1098,7 +1100,7 @@
     function isSafeAddress(value) {
       if (!ethers.isAddress(value)) return false;
       const lower = value.toLowerCase();
-      const blocked = [ethers.ZeroAddress, APP_CONFIG.escrowContract, TOKENS.USDT.address, TOKENS.USDC.address];
+      const blocked = [ethers.ZeroAddress, APP_CONFIG.escrowContract, TOKENS.USDT.address, TOKENS.USDC.address, TOKENS.PAXG.address];
       if (blocked.some((address) => address.toLowerCase() === lower)) return false;
       const upper = value.toUpperCase();
       if (value === lower || value === upper) return true;
