@@ -9,7 +9,7 @@ contract SafeBridgeInstant {
     address public constant FEE_RECIPIENT = 0x68E0c1948900699E23a5490fcE4e376EDe21588D;
     address public constant USDT = 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359;
     address public constant USDTE = 0xc2132D05D31c914a87C6611C10748AEb04B58e8F;
-    address public constant PAXG = 0x714DB550b574b3e927Fb3d93E26127d15721d4c2;
+    address public constant PAXG = 0x553d3D295e0f695B9228246232eDF400ed3560B5;
 
     event InstantSent(
         address indexed sender,
@@ -73,3 +73,4 @@ contract SafeBridgeInstant {
         );
     }
 }
+
