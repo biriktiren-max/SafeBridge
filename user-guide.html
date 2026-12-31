@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
   <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
   <script>
     if (location.protocol === "http:" && /(^|\.)safebridgeglobal\.com$/.test(location.hostname)) {
       location.replace("https:" + location.href.slice(5));
@@ -116,7 +117,7 @@
     <p data-i18n="security">SafeBridge Global operates entirely through non-custodial smart contracts. Only listed tokens are accepted, the lock cannot be shorter than one hour, and the password itself is never written to the chain.</p>
   </div>
 
-  <script src="owner-lang.js?v=2"></script>
+  <script src="owner-lang.js?v=3"></script>
   <script>
     const LANGS = [
       { id: "en", label: "English", html: "en" },
@@ -389,7 +390,7 @@
       });
     }
 
-    applyLanguage(window.SB_readLang() || "en");
+    applyLanguage("en");
 
     async function syncOwnerFromWallet() {
       if (!window.ethereum) return;

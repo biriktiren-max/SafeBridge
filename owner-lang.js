@@ -16,8 +16,7 @@ window.SB_safeLang = function (lang, addr) {
 };
 
 window.SB_langForWallet = function (addr, currentLang) {
-  if (window.SB_isOwnerAccount(addr)) return "tr";
-  if (currentLang === "tr") return "en";
+  if (currentLang === "tr" && !window.SB_isOwnerAccount(addr)) return "en";
   return currentLang || "en";
 };
 
